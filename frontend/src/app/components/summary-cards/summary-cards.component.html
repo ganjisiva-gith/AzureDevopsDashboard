@@ -1,0 +1,26 @@
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total items</div>
+    <div class="kpi-value">{{ summary.count }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Estimated hours</div>
+    <div class="kpi-value">{{ summary.estimated_hours }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Completed hours</div>
+    <div class="kpi-value ok">{{ summary.completed_hours }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Remaining hours</div>
+    <div class="kpi-value warn">{{ summary.remaining_hours }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Overall progress</div>
+    <div class="kpi-value">{{ summary.percent_complete }}%</div>
+  </div>
+  <div class="kpi-card" [class.alert]="summary.at_risk_count > 0">
+    <div class="kpi-label">Items at risk</div>
+    <div class="kpi-value" [class.warn]="summary.at_risk_count > 0">{{ summary.at_risk_count }}</div>
+  </div>
+</div>

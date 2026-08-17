@@ -1,0 +1,113 @@
+<div class="shell">
+  <header class="hero">
+    <div class="hero-left">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <span class="brand-name">Pulse · Azure DevOps Dashboard</span>
+      </div>
+      <h1>Where the sprint actually stands.</h1>
+      <p class="sub">
+        Live PBIs and Tasks from Azure DevOps, grouped by priority, with estimated,
+        completed, and remaining hours rolled up so you can spot risk at a glance.
+      </p>
+    </div>
+    <div class="hero-right" *ngIf="configStatus?.configured">
+      <div class="conn-badge">
+        <span class="conn-dot"></span>
+        {{ configStatus?.organization }} / {{ configStatus?.project }}
+      </div>
+      <button class="btn btn-primary" (click)="loadWorkItems(true)" [disabled]="refreshing || loading">
+        {{ refreshing ? 'Refreshing…' : 'Refresh' }}
+      </button>
+      <span class="last-updated" *ngIf="report?.fetched_at">
+        Updated {{ formatTime(report?.fetched_at) }}{{ report?.cached ? ' (cached)' : '' }}
+      </span>
+    </div>
+  </header>
+
+  <!-- Config missing -->
+  <div class="panel setup-panel" *ngIf="!configLoading && configStatus && !configStatus.configured">
+    <div class="section-label">Setup required</div>
+    <p>
+      This dashboard isn't connected to Azure DevOps yet. In <code>backend/.env</code>, set:
+    </p>
+    <pre>AZURE_DEVOPS_ORG=your-org
+AZURE_DEVOPS_PROJECT=your-project
+AZURE_DEVOPS_PAT=your-personal-access-token</pre>
+    <p class="hint">
+      Then restart the backend and reload this page. See <code>README.md</code> for how to
+      create a PAT with Work Items (Read) scope.
+    </p>
+    <button class="btn" (click)="loadConfig()">Check again</button>
+  </div>
+
+  <!-- Error -->
+  <div class="panel error-panel" *ngIf="error">
+    <div class="section-label">Something went wrong</div>
+    <p>{{ error }}</p>
+    <button class="btn" (click)="loadWorkItems(true)">Try again</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-line" *ngIf="loading && !report">
+    <span class="dot"></span> pulling work items from Azure DevOps…
+  </div>
+
+  <!-- Main dashboard -->
+  <ng-container *ngIf="report && configStatus?.configured">
+    <app-summary-cards [summary]="report.summary"></app-summary-cards>
+
+    <div class="charts-row">
+      <div class="panel chart-panel">
+        <div class="section-label">Hours by priority</div>
+        <app-hours-bar-chart [summary]="report.summary"></app-hours-bar-chart>
+      </div>
+      <div class="panel chart-panel chart-panel-narrow">
+        <div class="section-label">Items by priority</div>
+        <app-priority-doughnut [summary]="report.summary"></app-priority-doughnut>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input
+        type="text"
+        placeholder="Search by title, assignee, or ID…"
+        [(ngModel)]="search"
+      />
+      <select [(ngModel)]="typeFilter">
+        <option value="all">All types</option>
+        <option *ngFor="let t of workItemTypes" [value]="t">{{ t }}</option>
+      </select>
+      <select [(ngModel)]="sortBy">
+        <option value="default">Sort: risk &amp; remaining hours</option>
+        <option value="remaining">Sort: remaining hours (high → low)</option>
+        <option value="percent">Sort: % complete (low → high)</option>
+        <option value="title">Sort: title (A → Z)</option>
+      </select>
+    </div>
+
+    <div class="board" [class.with-unspecified]="hasUnspecified">
+      <app-priority-column
+        *ngFor="let b of buckets"
+        [bucket]="b.key"
+        [label]="b.label"
+        [items]="getFilteredItems(b.key)"
+        [totals]="report.summary.by_priority[b.key]"
+      ></app-priority-column>
+
+      <app-priority-column
+        *ngIf="hasUnspecified"
+        bucket="unspecified"
+        label="No priority set"
+        [items]="getFilteredItems('unspecified')"
+        [totals]="report.summary.by_priority['unspecified']"
+      ></app-priority-column>
+    </div>
+  </ng-container>
+
+  <div class="disclaimer" *ngIf="configStatus?.configured">
+    Risk flags are rule-based (over-budget hours, stalled "in progress" items, blocked tags) —
+    a quick heuristic to help you triage, not a trained prediction. Data refreshes from Azure
+    DevOps at most once a minute unless you hit Refresh.
+  </div>
+</div>

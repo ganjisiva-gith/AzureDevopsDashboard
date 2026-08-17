@@ -1,0 +1,20 @@
+<div class="column" [attr.data-bucket]="bucket">
+  <div class="column-head">
+    <span class="dot"></span>
+    <h2>{{ label }}</h2>
+    <span class="count">{{ items.length }}</span>
+  </div>
+
+  <div class="column-stats" *ngIf="totals">
+    <span><b>{{ totals.remaining_hours }}h</b> left</span>
+    <span class="sep">·</span>
+    <span><b>{{ totals.percent_complete }}%</b> done</span>
+    <span class="sep" *ngIf="totals.at_risk_count > 0">·</span>
+    <span class="risk-note" *ngIf="totals.at_risk_count > 0">{{ totals.at_risk_count }} at risk</span>
+  </div>
+
+  <div class="column-body">
+    <app-work-item-card *ngFor="let item of items" [item]="item"></app-work-item-card>
+    <div class="empty" *ngIf="items.length === 0">No items in this lane.</div>
+  </div>
+</div>

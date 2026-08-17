@@ -1,0 +1,52 @@
+<div class="wi-card" [class.risk-high]="item.risk_level === 'high'" [class.risk-medium]="item.risk_level === 'medium'">
+  <div class="wi-head" (click)="toggleExpand()" [class.clickable]="item.children.length">
+    <span class="wi-type" [attr.data-type]="item.type">{{ item.type }}</span>
+    <span class="wi-id">#{{ item.id }}</span>
+    <a class="wi-title" [href]="item.url" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">
+      {{ item.title }}
+    </a>
+    <span class="wi-state">{{ item.state }}</span>
+    <span class="risk-chip" [class]="'risk-' + item.risk_level" *ngIf="item.risk_level !== 'low'">
+      {{ item.risk_level === 'high' ? '⚠ At risk' : 'Watch' }}
+    </span>
+    <span class="wi-caret" *ngIf="item.children.length">{{ expanded ? '▾' : '▸' }}</span>
+  </div>
+
+  <div class="wi-meta">
+    <span class="wi-assignee">{{ item.assignee }}</span>
+    <span class="wi-dot">·</span>
+    <span>{{ item.iteration_path || 'No iteration' }}</span>
+    <span class="wi-tag" *ngFor="let t of item.tags">{{ t }}</span>
+  </div>
+
+  <div class="wi-hours">
+    <div class="hours-bar-track">
+      <div class="hours-bar-fill" [style.width]="progressWidth"></div>
+    </div>
+    <div class="hours-figures">
+      <span><b>{{ item.estimated_hours }}h</b> est</span>
+      <span class="ok"><b>{{ item.completed_hours }}h</b> done</span>
+      <span class="warn"><b>{{ item.remaining_hours }}h</b> left</span>
+      <span class="pct">{{ item.percent_complete }}%</span>
+    </div>
+  </div>
+
+  <div class="wi-risk-reasons" *ngIf="item.risk_reasons.length">
+    <span *ngFor="let r of item.risk_reasons">{{ r }}</span>
+  </div>
+
+  <div class="wi-children" *ngIf="expanded && item.children.length">
+    <div class="wi-child" *ngFor="let child of item.children" [class.risk-high]="child.risk_level === 'high'" [class.risk-medium]="child.risk_level === 'medium'">
+      <span class="wi-type small" [attr.data-type]="child.type">{{ child.type }}</span>
+      <a class="wi-child-title" [href]="child.url" target="_blank" rel="noopener noreferrer">{{ child.title }}</a>
+      <span class="wi-child-assignee">{{ child.assignee }}</span>
+      <span class="wi-child-state">{{ child.state }}</span>
+      <span class="wi-child-hours">
+        <b>{{ child.completed_hours }}</b>/<b>{{ child.completed_hours + child.remaining_hours }}</b>h
+      </span>
+      <span class="risk-chip small" [class]="'risk-' + child.risk_level" *ngIf="child.risk_level !== 'low'">
+        {{ child.risk_level === 'high' ? '⚠' : '•' }}
+      </span>
+    </div>
+  </div>
+</div>
